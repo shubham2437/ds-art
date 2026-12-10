@@ -1,4 +1,5 @@
 import WorkGallery from "./WorkGallery";
+import PinterestProfile from "./PinterestProfile";
 
 export default function Work() {
   return (
@@ -9,7 +10,10 @@ export default function Work() {
           <h2>Selected projects</h2>
           <p className="lead">A selection of websites and applications we have designed and built. Select any project to view it larger.</p>
         </div>
-        <WorkGallery />
+        <div className="work-split">
+          <WorkGallery />
+          <PinterestProfile />
+        </div>
       </div>
     </section>
   );

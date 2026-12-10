@@ -8,6 +8,8 @@ import Work from "@/components/Work";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
 import DeckBehaviour from "@/components/DeckBehaviour";
+import WhatsAppFloat from "@/components/WhatsAppFloat";
+import Footer from "@/components/Footer";
 
 export default function Page() {
   return (
@@ -23,8 +25,10 @@ export default function Page() {
         <About />
         <Contact />
       </main>
+      <div className="deck-footer"><Footer /></div>
       <div className="deck-progress" id="deckProgress"></div>
       <nav className="deck-dots" id="deckDots" aria-label="Sections"></nav>
+      <WhatsAppFloat />
       <DeckBehaviour />
     </>
   );

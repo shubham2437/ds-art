@@ -86,7 +86,7 @@ export default function DeckBehaviour() {
       const b = document.createElement("button");
       const label = names[s.id];
       b.setAttribute("aria-label", label);
-      b.innerHTML = '<span class="n">' + String(i + 1).padStart(2, "0") + "</span><em>" + label + "</em>";
+      b.innerHTML = '<em>' + label + "</em>";
       b.style.setProperty("--a", -90 + i * (180 / (slides.length - 1)) + "deg");
       on(b, "click", () => goTo(i));
       dotsEl.appendChild(b);
@@ -95,6 +95,7 @@ export default function DeckBehaviour() {
     const currentIndex = () => Math.round(deck.scrollLeft / deck.clientWidth);
     const goTo = (i) => {
       i = Math.max(0, Math.min(slides.length - 1, i));
+      if (slides[i]) slides[i].scrollTop = 0; /* each section opens at its top */
       deck.scrollTo({ left: i * deck.clientWidth, behavior: "smooth" });
     };
 
@@ -158,7 +159,7 @@ export default function DeckBehaviour() {
     cleanups.push(() => clearTimeout(tLockTimer));
     on(window, "resize", updateDeck);
 
-    /* Vertical wheel / trackpad moves the deck one section sideways */
+    /* Desktop: every section fits the screen, so vertical wheel / trackpad moves to the next or previous section */
     let wheelAccum = 0;
     let wheelLocked = false;
     let lockTimer = null;
@@ -170,6 +171,19 @@ export default function DeckBehaviour() {
         const vertical = Math.abs(e.deltaY) >= Math.abs(e.deltaX);
         /* Phone-width screens: vertical scroll stays native (scrolls the section); only sideways scroll switches sections */
         if (phoneMQ.matches && vertical) return;
+        /* Desktop: let a tall section scroll itself first; move to the next section only at its edges */
+        if (vertical) {
+          const cur = slides[currentIndex()];
+          if (cur && cur.scrollHeight > cur.clientHeight + 1) {
+            const atTop = cur.scrollTop <= 1;
+            const atBottom = cur.scrollTop + cur.clientHeight >= cur.scrollHeight - 1;
+            if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) {
+              cur.scrollTop += e.deltaY;
+              e.preventDefault();
+              return;
+            }
+          }
+        }
         e.preventDefault();
         if (wheelLocked) return;
         wheelAccum += vertical ? e.deltaY : e.deltaX;
@@ -196,6 +210,8 @@ export default function DeckBehaviour() {
       on(a, "click", (e) => {
         const t = document.getElementById(a.getAttribute("href").slice(1));
         if (!t || !t.classList.contains("slide")) return;
+        /* Phones stack the sections vertically, so let the browser scroll to the section */
+        if (phoneMQ.matches) return;
         e.preventDefault();
         goTo(slides.indexOf(t));
       })

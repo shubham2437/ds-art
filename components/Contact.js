@@ -1,3 +1,4 @@
+
 export default function Contact() {
   return (
     <section className="contact contact--light slide" id="contact">

@@ -1,7 +1,10 @@
+import CornerGlow from "./CornerGlow";
+
 export default function Hero() {
   return (
     <section className="hero slide" id="top">
       <div className="glow" aria-hidden="true"><span className="blob b1"></span><span className="blob b2"></span><span className="blob b3"></span></div>
+      <CornerGlow />
       <div className="wrap hero-grid">
         <div>
           <span className="pill"><b>New</b> Social media, client messaging &amp; web in one team</span>
